@@ -1,269 +1,1695 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SalveroPay AU</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#059669" />
+  <title>SalveroPay AU — Shift, Expense & Savings Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     body {
-      font-family: Arial, sans-serif;
-      max-width: 600px;
-      margin: 32px auto;
-      padding: 0 16px;
-      background: #f5f7fa;
-      color: #1f2937;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
     }
-    .card {
-      background: #ffffff;
-      border: 1px solid #e5e7eb;
-      border-radius: 12px;
-      padding: 20px;
-      margin-bottom: 16px;
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 12px); }
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
     }
-    h1 {
-      margin: 0 0 4px;
-      font-size: 22px;
-    }
-    .sub {
-      margin: 0 0 16px;
-      color: #6b7280;
-      font-size: 14px;
-    }
-    .summary {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-    .stat {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 10px;
-      padding: 12px;
-    }
-    .stat-label {
-      font-size: 12px;
-      color: #64748b;
-    }
-    .stat-value {
-      font-size: 18px;
-      font-weight: 700;
-      margin-top: 4px;
-    }
-    .form-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    input, select {
-      padding: 10px 12px;
-      font-size: 15px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      background: #fff;
-    }
-    .actions {
-      display: flex;
-      gap: 8px;
-    }
-    button {
-      padding: 10px 14px;
-      font-size: 14px;
-      border: none;
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: 600;
-    }
-    #addBtn {
-      background: #16a34a;
-      color: #fff;
-      flex: 1;
-    }
-    #clearAllBtn {
-      background: #e5e7eb;
-      color: #111827;
-    }
-    .entry {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 0;
-      border-bottom: 1px solid #f1f5f9;
-      gap: 10px;
-    }
-    .entry:last-child {
-      border-bottom: none;
-    }
-    .badge {
-      font-size: 12px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: #e2e8f0;
-      margin-right: 6px;
-    }
-    .del-btn {
-      background: #fee2e2;
-      color: #991b1b;
-      padding: 6px 10px;
-      font-size: 12px;
-    }
+    .animate-slide-up { animation: slideUp 0.2s ease-out; }
   </style>
 </head>
-<body>
-  <div class="card">
-    <h1>SalveroPay AU</h1>
-    <p class="sub">Income / Expense / Savings Ledger — Data → Action → Storage</p>
+<body class="bg-slate-100 text-slate-900 min-h-screen flex justify-center">
 
-    <div class="summary">
-      <div class="stat">
-        <div class="stat-label">Balance (Income - Expense)</div>
-        <div class="stat-value" id="balanceVal">$0.00</div>
-      </div>
-      <div class="stat">
-        <div class="stat-label">Savings Total</div>
-        <div class="stat-value" id="savingsVal">$0.00</div>
-      </div>
-      <div class="stat">
-        <div class="stat-label">Income</div>
-        <div class="stat-value" id="incomeVal">$0.00</div>
-      </div>
-      <div class="stat">
-        <div class="stat-label">Expense</div>
-        <div class="stat-value" id="expenseVal">$0.00</div>
-      </div>
-    </div>
+  <!-- App Shell (Mobile-First PWA, centered on Desktop) -->
+  <div id="app" class="w-full max-w-lg bg-slate-50 min-h-screen shadow-xl relative flex flex-col">
 
-    <div class="form-grid">
-      <select id="typeInput">
-        <option value="Income">Income</option>
-        <option value="Expense">Expense</option>
-        <option value="Savings">Savings</option>
-      </select>
-      <input id="amountInput" type="number" step="0.01" min="0.01" placeholder="Amount (AUD)">
-      <input id="noteInput" type="text" placeholder="Note (e.g. Shift, Groceries)">
-      <input id="dateInput" type="date">
-    </div>
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm">
+          <i data-lucide="wallet-cards" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h1 class="text-base font-bold tracking-tight leading-none text-slate-900">SalveroPay <span class="text-emerald-600">AU</span></h1>
+          <p class="text-[11px] text-slate-500 font-medium flex items-center gap-1 mt-0.5">
+            <i data-lucide="shield-check" class="w-3 h-3 text-emerald-600"></i> സ്വന്തം ഫോണിൽ മാത്രം · Local Vault
+          </p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="header-fy-badge" class="text-[10px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+          FY 2026–27
+        </span>
+      </div>
+    </header>
 
-    <div class="actions">
-      <button id="addBtn" type="button">Add Entry</button>
-      <button id="clearAllBtn" type="button">Clear All</button>
+    <!-- Main Scrollable Content -->
+    <main id="main-content" class="flex-1 overflow-y-auto px-4 pt-4 pb-28 space-y-4">
+      <!-- Dynamic Tab Views Rendered Here -->
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-lg bg-white/95 backdrop-blur border-t border-slate-200 z-40 safe-bottom">
+      <div class="grid grid-cols-5 h-16">
+        <button data-tab="dashboard" class="nav-btn flex flex-col items-center justify-center gap-1 text-emerald-600 font-semibold transition">
+          <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+          <span class="text-[10px]">Home</span>
+        </button>
+        <button data-tab="shifts" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-500 hover:text-slate-800 transition">
+          <i data-lucide="clock" class="w-5 h-5"></i>
+          <span class="text-[10px]">Shifts</span>
+        </button>
+        <button data-tab="ledger" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-500 hover:text-slate-800 transition">
+          <i data-lucide="receipt" class="w-5 h-5"></i>
+          <span class="text-[10px]">Ledger</span>
+        </button>
+        <button data-tab="loans" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-500 hover:text-slate-800 transition">
+          <i data-lucide="landmark" class="w-5 h-5"></i>
+          <span class="text-[10px]">Loans</span>
+        </button>
+        <button data-tab="settings" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-500 hover:text-slate-800 transition">
+          <i data-lucide="settings" class="w-5 h-5"></i>
+          <span class="text-[10px]">Settings</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-medium shadow-lg flex items-center gap-2 max-w-[90vw]">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+    <span id="toast-msg">Saved</span>
+  </div>
+
+  <!-- Reusable Modal Container -->
+  <div id="modal-overlay" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[2px] hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="modal-box" class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[90vh] flex flex-col animate-slide-up overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
+        <h3 id="modal-title" class="text-base font-bold text-slate-900">Modal Title</h3>
+        <button id="modal-close" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="modal-body" class="p-5 overflow-y-auto space-y-4">
+        <!-- Dynamic Form Content -->
+      </div>
     </div>
   </div>
 
-  <div class="card">
-    <h2 style="margin: 0 0 10px; font-size: 16px;">Entries</h2>
-    <div id="listArea">No entries yet.</div>
+  <!-- Photo Viewer Modal -->
+  <div id="photo-modal" class="fixed inset-0 z-[70] bg-black/90 hidden items-center justify-center p-4">
+    <button onclick="closePhotoModal()" class="absolute top-4 right-4 p-2 rounded-full bg-white/10 text-white hover:bg-white/20">
+      <i data-lucide="x" class="w-6 h-6"></i>
+    </button>
+    <div class="max-w-full max-h-[85vh] flex flex-col items-center gap-3">
+      <img id="photo-modal-img" src="" alt="Receipt / Payslip" class="max-w-full max-h-[75vh] rounded-xl object-contain shadow-2xl bg-slate-900" />
+      <p id="photo-modal-caption" class="text-white/80 text-xs font-medium"></p>
+    </div>
   </div>
 
   <script>
-    const STORAGE_KEY = "salvero_entries_v1";
+    /*************************************************************************
+     * SALVEROPAY AU — STATE & ISOLATED LOCAL STORAGE ENGINE
+     *************************************************************************/
+    const STORAGE_KEYS = {
+      jobs: 'salveropay_au_jobs',
+      rates: 'salveropay_au_rates',
+      shifts: 'salveropay_au_shifts',
+      fortnights: 'salveropay_au_fortnights',
+      ledger: 'salveropay_au_ledger',
+      loans: 'salveropay_au_loans',
+      settings: 'salveropay_au_settings'
+    };
 
-    const typeInput = document.getElementById("typeInput");
-    const amountInput = document.getElementById("amountInput");
-    const noteInput = document.getElementById("noteInput");
-    const dateInput = document.getElementById("dateInput");
-    const addBtn = document.getElementById("addBtn");
-    const clearAllBtn = document.getElementById("clearAllBtn");
-    const listArea = document.getElementById("listArea");
+    const CATEGORIES = [
+      { name: 'Rent', defaultBucket: 'Fixed', icon: 'home', color: 'bg-indigo-500' },
+      { name: 'Loan EMI', defaultBucket: 'Fixed', icon: 'landmark', color: 'bg-rose-500' },
+      { name: 'Groceries', defaultBucket: 'Variable', icon: 'shopping-cart', color: 'bg-emerald-500' },
+      { name: 'Petrol/Fuel', defaultBucket: 'Variable', icon: 'fuel', color: 'bg-amber-500' },
+      { name: 'Outside Food', defaultBucket: 'Variable', icon: 'utensils', color: 'bg-orange-500' },
+      { name: 'Bills', defaultBucket: 'Fixed', icon: 'zap', color: 'bg-sky-500' },
+      { name: 'Shopping', defaultBucket: 'Variable', icon: 'shopping-bag', color: 'bg-purple-500' },
+      { name: 'Work/Other', defaultBucket: 'Variable', icon: 'briefcase', color: 'bg-slate-500' }
+    ];
 
-    const balanceVal = document.getElementById("balanceVal");
-    const savingsVal = document.getElementById("savingsVal");
-    const incomeVal = document.getElementById("incomeVal");
-    const expenseVal = document.getElementById("expenseVal");
+    const INCOME_CATEGORIES = ['Extra Income', 'Backpay', 'Bonus', 'Refund', 'Other Income'];
 
-    // Default date: today
-    dateInput.value = new Date().toISOString().slice(0, 10);
+    let state = {
+      activeTab: 'dashboard',
+      periodFilter: 'fortnight', // 'fortnight' | 'month' | 'fy' | 'all'
+      jobFilter: 'ALL',
+      excludeRent: false,
+      hideAllFixed: false,
+      ledgerSearch: '',
+      ledgerType: 'ALL',
+      ledgerHasPhoto: false,
+      ledgerTaxOnly: false,
+      ledgerExcludeRent: false,
+      jobs: [],
+      rates: [],
+      shifts: [],
+      fortnights: {},
+      ledger: [],
+      loans: [],
+      settings: { pay_cycle_anchor: '2026-12-14', initialized: true }
+    };
 
-    function loadEntries() {
+    const uid = (prefix = 'id') => `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+
+    const fmtMoney = (n) => {
+      const val = Number(n || 0);
+      return val.toLocaleString('en-AU', { style: 'currency', currency: 'AUD', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    };
+
+    const fmtDate = (iso) => {
+      if (!iso) return '';
+      const d = new Date(iso + 'T00:00:00');
+      return d.toLocaleDateString('en-AU', { day: '2-digit', month: 'short', year: 'numeric' });
+    };
+
+    const todayISO = () => {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    };
+
+    function addDaysISO(iso, days) {
+      const d = new Date(iso + 'T00:00:00');
+      d.setDate(d.getDate() + days);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function diffDays(aISO, bISO) {
+      const a = new Date(aISO + 'T00:00:00').getTime();
+      const b = new Date(bISO + 'T00:00:00').getTime();
+      return Math.floor((a - b) / 86400000);
+    }
+
+    function saveAll() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? JSON.parse(raw) : [];
-      } catch {
-        return [];
+        localStorage.setItem(STORAGE_KEYS.jobs, JSON.stringify(state.jobs));
+        localStorage.setItem(STORAGE_KEYS.rates, JSON.stringify(state.rates));
+        localStorage.setItem(STORAGE_KEYS.shifts, JSON.stringify(state.shifts));
+        localStorage.setItem(STORAGE_KEYS.fortnights, JSON.stringify(state.fortnights));
+        localStorage.setItem(STORAGE_KEYS.ledger, JSON.stringify(state.ledger));
+        localStorage.setItem(STORAGE_KEYS.loans, JSON.stringify(state.loans));
+        localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(state.settings));
+      } catch (err) {
+        showToast('Storage quota reached — export JSON & clean old photos.');
       }
     }
 
-    function saveEntries(entries) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+    function loadSampleData() {
+      state.settings = { pay_cycle_anchor: '2026-12-14', initialized: true };
+      state.jobs = [
+        { id: 'job_nurse', title: 'Hospital Nurse', type: 'Permanent', default_rate: 56, is_active: true },
+        { id: 'job_casual', title: 'Casual / Side Shift', type: 'Casual', default_rate: 35, is_active: true }
+      ];
+      state.rates = [
+        { id: 'rate_1', job_id: 'job_nurse', rate_per_hr: 51, effective_from: '2026-09-01', note: 'Initial probation rate' },
+        { id: 'rate_2', job_id: 'job_nurse', rate_per_hr: 56, effective_from: '2026-12-01', note: 'Post 3-month increment' },
+        { id: 'rate_3', job_id: 'job_casual', rate_per_hr: 35, effective_from: '2026-09-01', note: 'Base casual rate' }
+      ];
+      state.shifts = [
+        { id: 'sh_1', job_id: 'job_nurse', date: '2026-12-14', hours: 8, locked_rate: 56, allowance: 25, is_override: false, note: 'AM Ward Shift' },
+        { id: 'sh_2', job_id: 'job_nurse', date: '2026-12-16', hours: 8, locked_rate: 56, allowance: 0, is_override: false, note: 'Day Shift' },
+        { id: 'sh_3', job_id: 'job_nurse', date: '2026-12-18', hours: 8, locked_rate: 56, allowance: 40, is_override: false, note: 'PM Shift' },
+        { id: 'sh_4', job_id: 'job_casual', date: '2026-12-19', hours: 5, locked_rate: 35, allowance: 0, is_override: false, note: 'Weekend casual' },
+        { id: 'sh_5', job_id: 'job_nurse', date: '2026-12-03', hours: 8, locked_rate: 56, allowance: 0, is_override: false, note: 'Prior fortnight shift' },
+        { id: 'sh_6', job_id: 'job_nurse', date: '2026-11-26', hours: 8, locked_rate: 51, allowance: 0, is_override: false, note: 'Before rate increment' }
+      ];
+      state.fortnights = {
+        '2026-11-30': { verified: true, actual_pay: 448, payslip_photo: '', note: 'Matched with Dec 16 payslip' }
+      };
+      state.ledger = [
+        { id: 'led_1', type: 'Expense', category: 'Rent', bucket: 'Fixed', amount: 1150, date: '2026-12-15', tax_deductible: false, note: 'Fortnightly house rent', photo: '' },
+        { id: 'led_2', type: 'Expense', category: 'Groceries', bucket: 'Variable', amount: 245, date: '2026-12-16', tax_deductible: false, note: 'Woolworths & Coles', photo: '' },
+        { id: 'led_3', type: 'Expense', category: 'Petrol/Fuel', bucket: 'Variable', amount: 110, date: '2026-12-17', tax_deductible: false, note: 'Fuel top-up', photo: '' },
+        { id: 'led_4', type: 'Expense', category: 'Outside Food', bucket: 'Variable', amount: 85, date: '2026-12-18', tax_deductible: false, note: 'Dinner & coffee', photo: '' },
+        { id: 'led_5', type: 'Expense', category: 'Work/Other', bucket: 'Variable', amount: 75, date: '2026-12-15', tax_deductible: true, note: 'Hospital scrubs & shoes', photo: '' },
+        { id: 'led_6', type: 'Extra Income', category: 'Extra Income', bucket: 'Variable', amount: 180, date: '2026-12-17', tax_deductible: false, note: 'Tax refund / cashback', photo: '' },
+        { id: 'led_7', type: 'Loan Payment', category: 'Loan EMI', bucket: 'Fixed', amount: 350, date: '2026-12-14', tax_deductible: false, note: 'Car Loan EMI', photo: '' }
+      ];
+      state.loans = [
+        { id: 'loan_1', name: 'Car Loan (CommBank)', total_amount: 18000, remaining_balance: 11450, due_date: '2026-12-28', min_payment: 350, note: 'Fortnightly auto-debit' }
+      ];
+      saveAll();
     }
 
-    function formatAUD(num) {
-      return "$" + Number(num || 0).toFixed(2);
+    function loadState() {
+      const savedSettings = localStorage.getItem(STORAGE_KEYS.settings);
+      if (!savedSettings) {
+        loadSampleData();
+        return;
+      }
+      try {
+        state.jobs = JSON.parse(localStorage.getItem(STORAGE_KEYS.jobs) || '[]');
+        state.rates = JSON.parse(localStorage.getItem(STORAGE_KEYS.rates) || '[]');
+        state.shifts = JSON.parse(localStorage.getItem(STORAGE_KEYS.shifts) || '[]');
+        state.fortnights = JSON.parse(localStorage.getItem(STORAGE_KEYS.fortnights) || '{}');
+        state.ledger = JSON.parse(localStorage.getItem(STORAGE_KEYS.ledger) || '[]');
+        state.loans = JSON.parse(localStorage.getItem(STORAGE_KEYS.loans) || '[]');
+        state.settings = JSON.parse(savedSettings);
+      } catch (e) {
+        loadSampleData();
+      }
+    }
+
+    /*************************************************************************
+     * RATE LOOKUP & AUSTRALIAN FY / FORTNIGHT ENGINE
+     *************************************************************************/
+    function getRateForJobOnDate(jobId, dateISO) {
+      const matches = state.rates
+        .filter(r => r.job_id === jobId && r.effective_from <= dateISO)
+        .sort((a, b) => b.effective_from.localeCompare(a.effective_from));
+      if (matches.length > 0) return Number(matches[0].rate_per_hr);
+      const job = state.jobs.find(j => j.id === jobId);
+      return job ? Number(job.default_rate) : 0;
+    }
+
+    function getFortnightStartForDate(dateISO) {
+      const anchor = state.settings.pay_cycle_anchor || '2026-12-14';
+      const delta = diffDays(dateISO, anchor);
+      const cycles = Math.floor(delta / 14);
+      return addDaysISO(anchor, cycles * 14);
+    }
+
+    function getCurrentPeriodBounds() {
+      const today = todayISO();
+      if (state.periodFilter === 'fortnight') {
+        const start = getFortnightStartForDate(today);
+        const end = addDaysISO(start, 13);
+        return { start, end, label: `Fortnight (${fmtDate(start)} – ${fmtDate(end)})` };
+      }
+      if (state.periodFilter === 'month') {
+        const [y, m] = today.split('-');
+        const start = `${y}-${m}-01`;
+        const lastDay = new Date(Number(y), Number(m), 0).getDate();
+        const end = `${y}-${m}-${String(lastDay).padStart(2, '0')}`;
+        const label = new Date(start + 'T00:00:00').toLocaleDateString('en-AU', { month: 'long', year: 'numeric' });
+        return { start, end, label };
+      }
+      if (state.periodFilter === 'fy') {
+        const [y, m] = today.split('-').map(Number);
+        const startYear = m >= 7 ? y : y - 1;
+        const start = `${startYear}-07-01`;
+        const end = `${startYear + 1}-06-30`;
+        return { start, end, label: `FY ${startYear}–${String(startYear + 1).slice(-2)}` };
+      }
+      return { start: '0000-01-01', end: '9999-12-31', label: 'All Time' };
+    }
+
+    function inPeriod(dateISO, bounds) {
+      return dateISO >= bounds.start && dateISO <= bounds.end;
+    }
+
+    function calcShiftPay(shift) {
+      return Number(shift.hours || 0) * Number(shift.locked_rate || 0) + Number(shift.allowance || 0);
+    }
+
+    /*************************************************************************
+     * CLIENT-SIDE PHOTO COMPRESSION (MAX 1200px, JPEG 0.6)
+     *************************************************************************/
+    function compressImage(file) {
+      return new Promise((resolve, reject) => {
+        if (!file) return resolve('');
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 1200;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxW) {
+              h = Math.round((h * maxW) / w);
+              w = maxW;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.6);
+            resolve(dataUrl);
+          };
+          img.onerror = () => reject(new Error('Invalid image'));
+          img.src = e.target.result;
+        };
+        reader.onerror = () => reject(new Error('Failed to read file'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function getStorageBreakdown() {
+      let dataBytes = 0;
+      let photoBytes = 0;
+      const calcStrBytes = (s) => (s ? new Blob([s]).size : 0);
+
+      state.ledger.forEach(item => {
+        if (item.photo) photoBytes += calcStrBytes(item.photo);
+      });
+      Object.values(state.fortnights).forEach(fn => {
+        if (fn.payslip_photo) photoBytes += calcStrBytes(fn.payslip_photo);
+      });
+      Object.values(STORAGE_KEYS).forEach(k => {
+        dataBytes += calcStrBytes(localStorage.getItem(k) || '');
+      });
+      const pureDataBytes = Math.max(0, dataBytes - photoBytes);
+      return {
+        dataKB: (pureDataBytes / 1024).toFixed(1),
+        photoKB: (photoBytes / 1024).toFixed(1),
+        totalMB: (dataBytes / (1024 * 1024)).toFixed(2)
+      };
+    }
+
+    /*************************************************************************
+     * UI HELPERS: TOAST, MODAL, PHOTO VIEWER
+     *************************************************************************/
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function openModal(title, bodyHTML) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = bodyHTML;
+      const ov = document.getElementById('modal-overlay');
+      ov.classList.remove('hidden');
+      ov.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeModal() {
+      const ov = document.getElementById('modal-overlay');
+      ov.classList.add('hidden');
+      ov.classList.remove('flex');
+    }
+
+    document.getElementById('modal-close').addEventListener('click', closeModal);
+    document.getElementById('modal-overlay').addEventListener('click', (e) => {
+      if (e.target.id === 'modal-overlay') closeModal();
+    });
+
+    function openPhotoModal(src, caption = '') {
+      document.getElementById('photo-modal-img').src = src;
+      document.getElementById('photo-modal-caption').textContent = caption;
+      const m = document.getElementById('photo-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closePhotoModal() {
+      const m = document.getElementById('photo-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    /*************************************************************************
+     * TAB NAVIGATION & RENDER DISPATCHER
+     *************************************************************************/
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.activeTab = btn.dataset.tab;
+        updateNavStyles();
+        render();
+      });
+    });
+
+    function updateNavStyles() {
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === state.activeTab;
+        btn.classList.toggle('text-emerald-600', active);
+        btn.classList.toggle('font-semibold', active);
+        btn.classList.toggle('text-slate-500', !active);
+      });
     }
 
     function render() {
-      const entries = loadEntries();
-
-      let income = 0;
-      let expense = 0;
-      let savings = 0;
-
-      entries.forEach((e) => {
-        const amt = Number(e.amount) || 0;
-        if (e.type === "Income") income += amt;
-        if (e.type === "Expense") expense += amt;
-        if (e.type === "Savings") savings += amt;
-      });
-
-      incomeVal.textContent = formatAUD(income);
-      expenseVal.textContent = formatAUD(expense);
-      savingsVal.textContent = formatAUD(savings);
-      balanceVal.textContent = formatAUD(income - expense);
-
-      if (entries.length === 0) {
-        listArea.innerHTML = "No entries yet.";
-        return;
-      }
-
-      listArea.innerHTML = entries
-        .map(
-          (e) => `
-          <div class="entry">
-            <div>
-              <span class="badge">${e.type}</span>
-              <strong>${formatAUD(e.amount)}</strong>
-              <span style="color:#6b7280; font-size:13px;">
-                ${e.note ? "— " + e.note : ""} (${e.date || ""})
-              </span>
-            </div>
-            <button class="del-btn" type="button" onclick="deleteEntry('${e.id}')">Delete</button>
-          </div>
-        `
-        )
-        .join("");
+      const main = document.getElementById('main-content');
+      if (state.activeTab === 'dashboard') main.innerHTML = renderDashboard();
+      else if (state.activeTab === 'shifts') main.innerHTML = renderShifts();
+      else if (state.activeTab === 'ledger') main.innerHTML = renderLedger();
+      else if (state.activeTab === 'loans') main.innerHTML = renderLoans();
+      else if (state.activeTab === 'settings') main.innerHTML = renderSettings();
+      lucide.createIcons();
     }
 
-    window.deleteEntry = function (id) {
-      const updated = loadEntries().filter((e) => e.id !== id);
-      saveEntries(updated);
-      render();
-    };
+    /*************************************************************************
+     * 1. DASHBOARD VIEW
+     *************************************************************************/
+    function renderDashboard() {
+      const bounds = getCurrentPeriodBounds();
+      const periodShifts = state.shifts.filter(s =>
+        inPeriod(s.date, bounds) && (state.jobFilter === 'ALL' || s.job_id === state.jobFilter)
+      );
+      const periodLedger = state.ledger.filter(l => inPeriod(l.date, bounds));
 
-    addBtn.addEventListener("click", () => {
-      const amount = parseFloat(amountInput.value);
-      if (isNaN(amount) || amount <= 0) return;
+      const shiftIncome = periodShifts.reduce((sum, s) => sum + calcShiftPay(s), 0);
+      const extraIncome = state.jobFilter === 'ALL'
+        ? periodLedger.filter(l => l.type === 'Extra Income' || l.type === 'Backpay').reduce((sum, l) => sum + Number(l.amount || 0), 0)
+        : 0;
+      const totalIncome = shiftIncome + extraIncome;
 
-      const entries = loadEntries();
-      entries.unshift({
-        id: String(Date.now()),
-        type: typeInput.value,
-        amount: amount,
-        note: noteInput.value.trim(),
-        date: dateInput.value
+      const totalExpenses = state.jobFilter === 'ALL'
+        ? periodLedger.filter(l => l.type === 'Expense').reduce((sum, l) => sum + Number(l.amount || 0), 0)
+        : 0;
+      const loanPayments = state.jobFilter === 'ALL'
+        ? periodLedger.filter(l => l.type === 'Loan Payment').reduce((sum, l) => sum + Number(l.amount || 0), 0)
+        : 0;
+      const totalOutflow = totalExpenses + loanPayments;
+      const netSavings = totalIncome - totalOutflow;
+
+      const taxDeductible = periodLedger
+        .filter(l => l.tax_deductible && l.type === 'Expense')
+        .reduce((sum, l) => sum + Number(l.amount || 0), 0);
+
+      const activeLoans = state.loans
+        .filter(l => Number(l.remaining_balance) > 0)
+        .sort((a, b) => (a.due_date || '9999').localeCompare(b.due_date || '9999'));
+      const nextLoan = activeLoans[0];
+
+      const breakdownItems = periodLedger.filter(l => {
+        if (l.type !== 'Expense' && l.type !== 'Loan Payment') return false;
+        if (state.hideAllFixed && l.bucket === 'Fixed') return false;
+        if (state.excludeRent && l.category === 'Rent') return false;
+        return true;
+      });
+      const catTotals = {};
+      let breakdownSum = 0;
+      breakdownItems.forEach(item => {
+        const amt = Number(item.amount || 0);
+        catTotals[item.category] = (catTotals[item.category] || 0) + amt;
+        breakdownSum += amt;
+      });
+      const sortedCats = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
+
+      const pillClass = (key) =>
+        state.periodFilter === key
+          ? 'bg-emerald-600 text-white shadow-sm'
+          : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50';
+
+      return `
+        <!-- Period Filter Bar -->
+        <div class="flex gap-2 overflow-x-auto hide-scrollbar pb-1">
+          <button onclick="setPeriod('fortnight')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 transition ${pillClass('fortnight')}">This Fortnight</button>
+          <button onclick="setPeriod('month')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 transition ${pillClass('month')}">This Month</button>
+          <button onclick="setPeriod('fy')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 transition ${pillClass('fy')}">FY 2026–27</button>
+          <button onclick="setPeriod('all')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 transition ${pillClass('all')}">All Time</button>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 px-0.5">
+          <p class="text-[11px] font-medium text-slate-500 truncate">${bounds.label}</p>
+          <select onchange="state.jobFilter = this.value; render();" class="text-[11px] font-semibold bg-white border border-slate-200 rounded-lg px-2 py-1 text-slate-700">
+            <option value="ALL" ${state.jobFilter === 'ALL' ? 'selected' : ''}>All Jobs</option>
+            ${state.jobs.map(j => `<option value="${j.id}" ${state.jobFilter === j.id ? 'selected' : ''}>${j.title}</option>`).join('')}
+          </select>
+        </div>
+
+        <!-- Hero Net Savings Card -->
+        <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-900 text-white rounded-3xl p-5 shadow-lg">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-emerald-200 uppercase tracking-wider">Net Savings · സേവിങ്സ്</span>
+            <span class="text-[10px] bg-white/10 px-2.5 py-1 rounded-full font-medium">Income − Exp − Loans</span>
+          </div>
+          <div class="text-3xl font-extrabold tabular-nums mt-1.5 tracking-tight ${netSavings < 0 ? 'text-rose-300' : 'text-white'}">
+            ${fmtMoney(netSavings)}
+          </div>
+          <div class="grid grid-cols-2 gap-3 mt-4 pt-4 border-t border-white/10">
+            <div>
+              <div class="text-[11px] text-slate-300 flex items-center gap-1">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Total Income
+              </div>
+              <div class="text-base font-bold tabular-nums mt-0.5">${fmtMoney(totalIncome)}</div>
+              <div class="text-[10px] text-slate-400">Shifts ${fmtMoney(shiftIncome)} + Extra ${fmtMoney(extraIncome)}</div>
+            </div>
+            <div>
+              <div class="text-[11px] text-slate-300 flex items-center gap-1">
+                <span class="w-2 h-2 rounded-full bg-rose-400"></span> Expenses & Loans
+              </div>
+              <div class="text-base font-bold tabular-nums mt-0.5">${fmtMoney(totalOutflow)}</div>
+              <div class="text-[10px] text-slate-400">Exp ${fmtMoney(totalExpenses)} + Loan ${fmtMoney(loanPayments)}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="grid grid-cols-4 gap-2">
+          <button onclick="openShiftModal()" class="bg-white border border-slate-200 rounded-2xl p-2.5 flex flex-col items-center gap-1.5 shadow-sm active:scale-95 transition">
+            <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+              <i data-lucide="clock-plus" class="w-5 h-5"></i>
+            </div>
+            <span class="text-[10px] font-semibold text-slate-700 leading-tight text-center">+ Shift</span>
+          </button>
+          <button onclick="openLedgerModal('Expense')" class="bg-white border border-slate-200 rounded-2xl p-2.5 flex flex-col items-center gap-1.5 shadow-sm active:scale-95 transition">
+            <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+              <i data-lucide="minus-circle" class="w-5 h-5"></i>
+            </div>
+            <span class="text-[10px] font-semibold text-slate-700 leading-tight text-center">+ Expense</span>
+          </button>
+          <button onclick="openLedgerModal('Extra Income')" class="bg-white border border-slate-200 rounded-2xl p-2.5 flex flex-col items-center gap-1.5 shadow-sm active:scale-95 transition">
+            <div class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
+              <i data-lucide="plus-circle" class="w-5 h-5"></i>
+            </div>
+            <span class="text-[10px] font-semibold text-slate-700 leading-tight text-center">+ Income</span>
+          </button>
+          <button onclick="openQuickPayslip()" class="bg-white border border-slate-200 rounded-2xl p-2.5 flex flex-col items-center gap-1.5 shadow-sm active:scale-95 transition">
+            <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+              <i data-lucide="file-up" class="w-5 h-5"></i>
+            </div>
+            <span class="text-[10px] font-semibold text-slate-700 leading-tight text-center">Payslip</span>
+          </button>
+        </div>
+
+        <!-- Mini Summary Grid: Next Loan & Tax Deductible -->
+        <div class="grid grid-cols-2 gap-3">
+          <div onclick="switchTab('loans')" class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm cursor-pointer hover:border-emerald-300 transition">
+            <div class="flex items-center justify-between text-slate-500">
+              <span class="text-[11px] font-medium">Next Loan Due</span>
+              <i data-lucide="calendar-clock" class="w-4 h-4 text-rose-500"></i>
+            </div>
+            ${nextLoan ? `
+              <div class="text-sm font-bold text-slate-900 mt-1.5 truncate">${nextLoan.name}</div>
+              <div class="text-xs font-semibold text-rose-600 tabular-nums mt-0.5">${fmtMoney(nextLoan.min_payment)} · ${fmtDate(nextLoan.due_date)}</div>
+            ` : `
+              <div class="text-sm font-bold text-emerald-600 mt-1.5">All Clear</div>
+              <div class="text-[10px] text-slate-400">No active loans</div>
+            `}
+          </div>
+
+          <div onclick="goToTaxLedger()" class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm cursor-pointer hover:border-emerald-300 transition">
+            <div class="flex items-center justify-between text-slate-500">
+              <span class="text-[11px] font-medium">Tax Deductible</span>
+              <i data-lucide="file-check-2" class="w-4 h-4 text-emerald-600"></i>
+            </div>
+            <div class="text-base font-extrabold text-slate-900 tabular-nums mt-1.5">${fmtMoney(taxDeductible)}</div>
+            <div class="text-[10px] text-slate-500 mt-0.5">Work-related (${bounds.label.split(' ')[0]})</div>
+          </div>
+        </div>
+
+        <!-- Spending Breakdown with Exclude Rent Toggle -->
+        <div class="bg-white border border-slate-200 rounded-3xl p-4 shadow-sm space-y-3.5">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">Spending Breakdown</h2>
+              <p class="text-[11px] text-slate-500">Rent ഒഴിവാക്കി Fuel / Groceries / Food കാണാം</p>
+            </div>
+            <span class="text-xs font-bold tabular-nums text-slate-800 bg-slate-100 px-2.5 py-1 rounded-full">${fmtMoney(breakdownSum)}</span>
+          </div>
+
+          <div class="flex flex-wrap gap-2 pt-1">
+            <label class="inline-flex items-center gap-2 text-xs font-medium bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-full cursor-pointer">
+              <input type="checkbox" ${state.excludeRent ? 'checked' : ''} onchange="toggleDashboardFlag('excludeRent')" class="rounded text-emerald-600 focus:ring-emerald-500" />
+              <span>Exclude Rent</span>
+            </label>
+            <label class="inline-flex items-center gap-2 text-xs font-medium bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-full cursor-pointer">
+              <input type="checkbox" ${state.hideAllFixed ? 'checked' : ''} onchange="toggleDashboardFlag('hideAllFixed')" class="rounded text-emerald-600 focus:ring-emerald-500" />
+              <span>Hide All Fixed</span>
+            </label>
+          </div>
+
+          ${(state.excludeRent || state.hideAllFixed) ? `
+            <div class="text-[10px] text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-1.5 flex items-center gap-1.5">
+              <i data-lucide="info" class="w-3.5 h-3.5 shrink-0"></i>
+              <span>Rent/Fixed items remain in Total Expenses & Net Savings — hidden only from this chart.</span>
+            </div>
+          ` : ''}
+
+          <div class="space-y-3 pt-1">
+            ${sortedCats.length === 0 ? `
+              <p class="text-xs text-slate-400 text-center py-4">No matching expenses in this period.</p>
+            ` : sortedCats.map(([catName, amt]) => {
+              const meta = CATEGORIES.find(c => c.name === catName) || { color: 'bg-slate-500', icon: 'tag' };
+              const pct = breakdownSum > 0 ? Math.round((amt / breakdownSum) * 100) : 0;
+              return `
+                <div>
+                  <div class="flex items-center justify-between text-xs mb-1">
+                    <span class="font-semibold text-slate-700 flex items-center gap-1.5">
+                      <i data-lucide="${meta.icon}" class="w-3.5 h-3.5 text-slate-500"></i> ${catName}
+                    </span>
+                    <span class="tabular-nums font-bold text-slate-900">${fmtMoney(amt)} <span class="text-slate-400 font-medium">(${pct}%)</span></span>
+                  </div>
+                  <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                    <div class="h-full ${meta.color} rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function setPeriod(p) { state.periodFilter = p; render(); }
+    function toggleDashboardFlag(flag) { state[flag] = !state[flag]; render(); }
+    function switchTab(tab) { state.activeTab = tab; updateNavStyles(); render(); }
+    function goToTaxLedger() {
+      state.ledgerTaxOnly = true;
+      state.ledgerType = 'Expense';
+      switchTab('ledger');
+    }
+
+    function openQuickPayslip() {
+      const startISO = getFortnightStartForDate(todayISO());
+      const estPay = state.shifts
+        .filter(s => s.date >= startISO && s.date <= addDaysISO(startISO, 13))
+        .reduce((sum, s) => sum + calcShiftPay(s), 0);
+      openPayslipModal(startISO, estPay);
+    }
+
+    /*************************************************************************
+     * 2. SHIFTS & PAYSLIPS VIEW
+     *************************************************************************/
+    function renderShifts() {
+      const fnMap = {};
+      state.shifts.forEach(s => {
+        const key = getFortnightStartForDate(s.date);
+        if (!fnMap[key]) fnMap[key] = [];
+        fnMap[key].push(s);
+      });
+      const currentFn = getFortnightStartForDate(todayISO());
+      if (!fnMap[currentFn]) fnMap[currentFn] = [];
+      const fnKeys = Object.keys(fnMap).sort((a, b) => b.localeCompare(a));
+
+      return `
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Shifts & Payslips</h2>
+            <p class="text-xs text-slate-500">Fortnightly pay cycles with rate lock & payslip match</p>
+          </div>
+          <button onclick="openShiftModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl shadow-sm flex items-center gap-1.5">
+            <i data-lucide="plus" class="w-4 h-4"></i> Add Shift
+          </button>
+        </div>
+
+        <div class="space-y-4">
+          ${fnKeys.map(startISO => {
+            const endISO = addDaysISO(startISO, 13);
+            const shifts = fnMap[startISO].sort((a, b) => b.date.localeCompare(a.date));
+            const totalHours = shifts.reduce((sum, s) => sum + Number(s.hours || 0), 0);
+            const estPay = shifts.reduce((sum, s) => sum + calcShiftPay(s), 0);
+            const fnMeta = state.fortnights[startISO] || {};
+            const isVerified = !!fnMeta.verified;
+
+            return `
+              <div class="bg-white border border-slate-200 rounded-3xl p-4 shadow-sm space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <span class="text-xs font-bold text-slate-900">${fmtDate(startISO)} – ${fmtDate(endISO)}</span>
+                      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isVerified ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
+                        ${isVerified ? 'Verified' : 'Draft / Estimated'}
+                      </span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 mt-0.5">${totalHours.toFixed(1)} hrs logged · ${shifts.length} shift(s)</p>
+                  </div>
+                  <div class="text-right">
+                    <div class="text-base font-extrabold tabular-nums text-slate-900">${fmtMoney(estPay)}</div>
+                    ${fnMeta.actual_pay ? `<div class="text-[10px] text-emerald-600 font-semibold">Payslip: ${fmtMoney(fnMeta.actual_pay)}</div>` : ''}
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-2 pt-1">
+                  <button onclick="openPayslipModal('${startISO}', ${estPay})" class="flex-1 bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 transition">
+                    <i data-lucide="file-check" class="w-4 h-4 text-emerald-600"></i>
+                    ${fnMeta.payslip_photo ? 'View / Update Payslip' : 'Match Payslip / Attach'}
+                  </button>
+                  ${fnMeta.payslip_photo ? `
+                    <button onclick="openPhotoModal('${fnMeta.payslip_photo}', 'Payslip: ${fmtDate(startISO)} – ${fmtDate(endISO)}')" class="p-2 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200" title="View photo">
+                      <i data-lucide="image" class="w-4 h-4"></i>
+                    </button>
+                  ` : ''}
+                </div>
+
+                <div class="divide-y divide-slate-100 pt-1">
+                  ${shifts.length === 0 ? `
+                    <p class="text-xs text-slate-400 text-center py-3">No shifts logged in this fortnight.</p>
+                  ` : shifts.map(s => {
+                    const job = state.jobs.find(j => j.id === s.job_id);
+                    return `
+                      <div class="py-2.5 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                          <div class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                            <span class="truncate">${job ? job.title : 'Unknown Job'}</span>
+                            ${s.is_override ? `<span class="text-[9px] bg-purple-100 text-purple-700 px-1.5 py-0.5 rounded font-semibold">Override</span>` : ''}
+                          </div>
+                          <div class="text-[11px] text-slate-500 mt-0.5">
+                            ${fmtDate(s.date)} · ${s.hours}h × $${Number(s.locked_rate).toFixed(2)}/hr ${s.allowance > 0 ? `+ $${s.allowance} allow.` : ''}
+                          </div>
+                          ${s.note ? `<div class="text-[10px] text-slate-400 truncate">${s.note}</div>` : ''}
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                          <span class="text-xs font-bold tabular-nums text-emerald-700">${fmtMoney(calcShiftPay(s))}</span>
+                          <button onclick="deleteShift('${s.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                          </button>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function openShiftModal() {
+      const activeJobs = state.jobs.filter(j => j.is_active);
+      if (activeJobs.length === 0) {
+        showToast('Please add an active Job Profile in Settings first.');
+        switchTab('settings');
+        return;
+      }
+      const defJob = activeJobs[0].id;
+      const defDate = todayISO();
+      const autoRate = getRateForJobOnDate(defJob, defDate);
+
+      openModal('Log New Shift', `
+        <form id="shift-form" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Job Profile</label>
+            <select id="sh-job" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white">
+              ${activeJobs.map(j => `<option value="${j.id}">${j.title} (${j.type})</option>`).join('')}
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Date</label>
+              <input id="sh-date" type="date" value="${defDate}" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Hours Worked</label>
+              <input id="sh-hours" type="number" step="0.25" min="0.25" value="8" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm tabular-nums" />
+            </div>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-700">Locked Hourly Rate ($)</span>
+              <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 cursor-pointer">
+                <input id="sh-override" type="checkbox" class="rounded text-emerald-600" />
+                Edit rate for this shift
+              </label>
+            </div>
+            <input id="sh-rate" type="number" step="0.01" value="${autoRate}" readonly class="w-full rounded-xl border border-slate-300 bg-slate-100 px-3 py-2 text-sm font-bold tabular-nums" />
+            <p class="text-[10px] text-slate-500">Auto-filled from your Rate History matching the shift date.</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Allowance / Bonus ($)</label>
+              <input id="sh-allowance" type="number" step="0.01" value="0" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm tabular-nums" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Note (optional)</label>
+              <input id="sh-note" type="text" placeholder="AM / PM / Ward" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm" />
+            </div>
+          </div>
+
+          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl px-4 py-3 flex items-center justify-between">
+            <span class="text-xs font-semibold text-emerald-800">Estimated Shift Pay</span>
+            <span id="sh-preview" class="text-base font-extrabold tabular-nums text-emerald-700">${fmtMoney(8 * autoRate)}</span>
+          </div>
+
+          <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-2xl shadow-sm transition">
+            Save Shift
+          </button>
+        </form>
+      `);
+
+      const jobEl = document.getElementById('sh-job');
+      const dateEl = document.getElementById('sh-date');
+      const hoursEl = document.getElementById('sh-hours');
+      const rateEl = document.getElementById('sh-rate');
+      const overrideEl = document.getElementById('sh-override');
+      const allowEl = document.getElementById('sh-allowance');
+      const prevEl = document.getElementById('sh-preview');
+
+      const updatePreview = () => {
+        const pay = (Number(hoursEl.value || 0) * Number(rateEl.value || 0)) + Number(allowEl.value || 0);
+        prevEl.textContent = fmtMoney(pay);
+      };
+      const syncRate = () => {
+        if (!overrideEl.checked) rateEl.value = getRateForJobOnDate(jobEl.value, dateEl.value);
+        updatePreview();
+      };
+
+      jobEl.addEventListener('change', syncRate);
+      dateEl.addEventListener('change', syncRate);
+      hoursEl.addEventListener('input', updatePreview);
+      allowEl.addEventListener('input', updatePreview);
+      rateEl.addEventListener('input', updatePreview);
+      overrideEl.addEventListener('change', () => {
+        rateEl.readOnly = !overrideEl.checked;
+        rateEl.classList.toggle('bg-slate-100', !overrideEl.checked);
+        rateEl.classList.toggle('bg-white', overrideEl.checked);
+        if (!overrideEl.checked) syncRate();
       });
 
-      saveEntries(entries);
-      amountInput.value = "";
-      noteInput.value = "";
-      render();
-    });
+      document.getElementById('shift-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.shifts.push({
+          id: uid('sh'),
+          job_id: jobEl.value,
+          date: dateEl.value,
+          hours: Number(hoursEl.value),
+          locked_rate: Number(rateEl.value),
+          allowance: Number(allowEl.value || 0),
+          is_override: overrideEl.checked,
+          note: document.getElementById('sh-note').value.trim()
+        });
+        saveAll();
+        closeModal();
+        showToast('Shift logged & rate locked!');
+        render();
+      });
+    }
 
-    clearAllBtn.addEventListener("click", () => {
-      localStorage.removeItem(STORAGE_KEY);
+    function deleteShift(id) {
+      state.shifts = state.shifts.filter(s => s.id !== id);
+      saveAll();
+      showToast('Shift deleted');
       render();
-    });
+    }
 
+    function openPayslipModal(startISO, estPay) {
+      const fn = state.fortnights[startISO] || {};
+      const endISO = addDaysISO(startISO, 13);
+
+      openModal('Match Payslip / Attach', `
+        <form id="payslip-form" class="space-y-3.5">
+          <div class="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <div><strong>Fortnight:</strong> ${fmtDate(startISO)} – ${fmtDate(endISO)}</div>
+            <div class="mt-0.5"><strong>Estimated Shift Pay:</strong> ${fmtMoney(estPay)}</div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Actual Payslip Pay ($)</label>
+            <input id="ps-actual" type="number" step="0.01" value="${fn.actual_pay || estPay.toFixed(2)}" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold tabular-nums" />
+          </div>
+
+          <label class="flex items-center gap-2 text-xs font-medium text-slate-700">
+            <input id="ps-verified" type="checkbox" ${fn.verified ? 'checked' : ''} class="rounded text-emerald-600" />
+            Mark fortnight as <strong>Verified</strong>
+          </label>
+
+          <label class="flex items-center gap-2 text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 p-2.5 rounded-xl">
+            <input id="ps-backpay" type="checkbox" class="rounded text-emerald-600" />
+            Auto-add positive difference as <strong>Backpay</strong> in Ledger
+          </label>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Attach Payslip Photo (Optional, auto-compressed)</label>
+            <input id="ps-photo" type="file" accept="image/*" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100" />
+          </div>
+
+          <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-2xl shadow-sm">
+            Save Payslip Match
+          </button>
+        </form>
+      `);
+
+      document.getElementById('payslip-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fileInput = document.getElementById('ps-photo');
+        let photoData = fn.payslip_photo || '';
+        if (fileInput.files && fileInput.files[0]) {
+          photoData = await compressImage(fileInput.files[0]);
+        }
+        const actualPay = Number(document.getElementById('ps-actual').value || 0);
+        const verified = document.getElementById('ps-verified').checked;
+        const addBackpay = document.getElementById('ps-backpay').checked;
+
+        state.fortnights[startISO] = { verified, actual_pay: actualPay, payslip_photo: photoData };
+
+        if (addBackpay && actualPay > estPay) {
+          const diff = Number((actualPay - estPay).toFixed(2));
+          state.ledger.push({
+            id: uid('led'),
+            type: 'Backpay',
+            category: 'Backpay',
+            bucket: 'Variable',
+            amount: diff,
+            date: endISO,
+            tax_deductible: false,
+            note: `Payslip adjustment (${fmtDate(startISO)} – ${fmtDate(endISO)})`,
+            photo: ''
+          });
+        }
+
+        saveAll();
+        closeModal();
+        showToast('Payslip saved!');
+        render();
+      });
+    }
+
+    /*************************************************************************
+     * 3. LEDGER VIEW
+     *************************************************************************/
+    function renderLedger() {
+      const filtered = state.ledger
+        .filter(item => {
+          if (state.ledgerType !== 'ALL' && item.type !== state.ledgerType) return false;
+          if (state.ledgerHasPhoto && !item.photo) return false;
+          if (state.ledgerTaxOnly && !item.tax_deductible) return false;
+          if (state.ledgerExcludeRent && item.category === 'Rent') return false;
+          if (state.ledgerSearch) {
+            const q = state.ledgerSearch.toLowerCase();
+            const text = `${item.category} ${item.note} ${item.type}`.toLowerCase();
+            if (!text.includes(q)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => b.date.localeCompare(a.date));
+
+      return `
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Ledger</h2>
+            <p class="text-xs text-slate-500">Expenses, Extra Income & Backpay</p>
+          </div>
+          <button onclick="openLedgerModal('Expense')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl shadow-sm flex items-center gap-1.5">
+            <i data-lucide="plus" class="w-4 h-4"></i> Add Entry
+          </button>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-2xl p-3 space-y-2.5 shadow-sm">
+          <div class="flex gap-2">
+            <input type="text" placeholder="Search category or note..." value="${state.ledgerSearch}"
+              oninput="state.ledgerSearch = this.value; render();"
+              class="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <select onchange="state.ledgerType = this.value; render();" class="rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-semibold">
+              <option value="ALL" ${state.ledgerType === 'ALL' ? 'selected' : ''}>All Types</option>
+              <option value="Expense" ${state.ledgerType === 'Expense' ? 'selected' : ''}>Expense</option>
+              <option value="Extra Income" ${state.ledgerType === 'Extra Income' ? 'selected' : ''}>Extra Income</option>
+              <option value="Backpay" ${state.ledgerType === 'Backpay' ? 'selected' : ''}>Backpay</option>
+              <option value="Loan Payment" ${state.ledgerType === 'Loan Payment' ? 'selected' : ''}>Loan Payment</option>
+            </select>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <label class="inline-flex items-center gap-1.5 text-[11px] font-medium bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-full cursor-pointer">
+              <input type="checkbox" ${state.ledgerHasPhoto ? 'checked' : ''} onchange="state.ledgerHasPhoto = !state.ledgerHasPhoto; render();" class="rounded text-emerald-600" />
+              Has Photo
+            </label>
+            <label class="inline-flex items-center gap-1.5 text-[11px] font-medium bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-full cursor-pointer">
+              <input type="checkbox" ${state.ledgerTaxOnly ? 'checked' : ''} onchange="state.ledgerTaxOnly = !state.ledgerTaxOnly; render();" class="rounded text-emerald-600" />
+              Tax Deductible
+            </label>
+            <label class="inline-flex items-center gap-1.5 text-[11px] font-medium bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-full cursor-pointer">
+              <input type="checkbox" ${state.ledgerExcludeRent ? 'checked' : ''} onchange="state.ledgerExcludeRent = !state.ledgerExcludeRent; render();" class="rounded text-emerald-600" />
+              Exclude Rent
+            </label>
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          ${filtered.length === 0 ? `
+            <div class="bg-white border border-slate-200 rounded-2xl p-8 text-center text-xs text-slate-400">
+              No ledger entries match your filter.
+            </div>
+          ` : filtered.map(item => {
+            const isIncome = item.type === 'Extra Income' || item.type === 'Backpay';
+            return `
+              <div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  ${item.photo ? `
+                    <img src="${item.photo}" onclick="openPhotoModal('${item.photo}', '${item.category} · ${fmtMoney(item.amount)}')" class="w-11 h-11 rounded-xl object-cover border border-slate-200 shrink-0 cursor-pointer" />
+                  ` : `
+                    <div class="w-11 h-11 rounded-xl ${isIncome ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'} flex items-center justify-center shrink-0">
+                      <i data-lucide="${isIncome ? 'arrow-down-left' : 'arrow-up-right'}" class="w-5 h-5"></i>
+                    </div>
+                  `}
+                  <div class="min-w-0">
+                    <div class="text-xs font-bold text-slate-900 flex items-center gap-1.5 flex-wrap">
+                      <span>${item.category}</span>
+                      <span class="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${item.bucket}</span>
+                      ${item.tax_deductible ? `<span class="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700">Tax</span>` : ''}
+                    </div>
+                    <div class="text-[11px] text-slate-500 truncate mt-0.5">${fmtDate(item.date)} ${item.note ? `· ${item.note}` : ''}</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="text-sm font-extrabold tabular-nums ${isIncome ? 'text-emerald-600' : 'text-slate-900'}">
+                    ${isIncome ? '+' : '-'}${fmtMoney(item.amount)}
+                  </span>
+                  <button onclick="deleteLedger('${item.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50" title="Delete entry & photo">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function openLedgerModal(defaultType = 'Expense') {
+      openModal('Add Ledger Entry', `
+        <form id="ledger-form" class="space-y-3.5">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Type</label>
+              <select id="led-type" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white">
+                <option value="Expense" ${defaultType === 'Expense' ? 'selected' : ''}>Expense</option>
+                <option value="Extra Income" ${defaultType === 'Extra Income' ? 'selected' : ''}>Extra Income</option>
+                <option value="Backpay" ${defaultType === 'Backpay' ? 'selected' : ''}>Backpay</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Amount ($)</label>
+              <input id="led-amount" type="number" step="0.01" min="0.01" required placeholder="0.00" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold tabular-nums" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Category</label>
+              <select id="led-cat" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white">
+                ${CATEGORIES.map(c => `<option value="${c.name}" data-bucket="${c.defaultBucket}">${c.name}</option>`).join('')}
+                ${INCOME_CATEGORIES.map(c => `<option value="${c}" data-bucket="Variable">${c}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Bucket Tag</label>
+              <select id="led-bucket" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white">
+                <option value="Fixed">Fixed</option>
+                <option value="Variable" selected>Variable</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 items-center">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Date</label>
+              <input id="led-date" type="date" value="${todayISO()}" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm" />
+            </div>
+            <label class="flex items-center gap-2 text-xs font-semibold text-emerald-700 mt-5 cursor-pointer">
+              <input id="led-tax" type="checkbox" class="rounded text-emerald-600" />
+              Tax Deductible
+            </label>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Note</label>
+            <input id="led-note" type="text" placeholder="Short description..." class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Receipt Photo (Optional, auto-compressed)</label>
+            <input id="led-photo" type="file" accept="image/*" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700" />
+          </div>
+
+          <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-2xl shadow-sm">
+            Save Entry
+          </button>
+        </form>
+      `);
+
+      const catEl = document.getElementById('led-cat');
+      const bucketEl = document.getElementById('led-bucket');
+      const typeEl = document.getElementById('led-type');
+
+      if (defaultType === 'Extra Income') catEl.value = 'Extra Income';
+      if (defaultType === 'Backpay') catEl.value = 'Backpay';
+
+      catEl.addEventListener('change', () => {
+        const opt = catEl.options[catEl.selectedIndex];
+        bucketEl.value = opt.dataset.bucket || 'Variable';
+      });
+      typeEl.addEventListener('change', () => {
+        if (typeEl.value === 'Extra Income') catEl.value = 'Extra Income';
+        if (typeEl.value === 'Backpay') catEl.value = 'Backpay';
+      });
+
+      document.getElementById('ledger-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fileInput = document.getElementById('led-photo');
+        let photoData = '';
+        if (fileInput.files && fileInput.files[0]) {
+          photoData = await compressImage(fileInput.files[0]);
+        }
+        state.ledger.push({
+          id: uid('led'),
+          type: typeEl.value,
+          category: catEl.value,
+          bucket: bucketEl.value,
+          amount: Number(document.getElementById('led-amount').value),
+          date: document.getElementById('led-date').value,
+          tax_deductible: document.getElementById('led-tax').checked,
+          note: document.getElementById('led-note').value.trim(),
+          photo: photoData
+        });
+        saveAll();
+        closeModal();
+        showToast('Entry saved!');
+        render();
+      });
+    }
+
+    function deleteLedger(id) {
+      state.ledger = state.ledger.filter(l => l.id !== id);
+      saveAll();
+      showToast('Entry & attached photo deleted');
+      render();
+    }
+
+    /*************************************************************************
+     * 4. LOANS & COMMITMENTS VIEW
+     *************************************************************************/
+    function renderLoans() {
+      const totalRemaining = state.loans.reduce((s, l) => s + Number(l.remaining_balance || 0), 0);
+      return `
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Loans & Commitments</h2>
+            <p class="text-xs text-slate-500">Total remaining: <strong class="text-rose-600 tabular-nums">${fmtMoney(totalRemaining)}</strong></p>
+          </div>
+          <button onclick="openAddLoanModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl shadow-sm flex items-center gap-1.5">
+            <i data-lucide="plus" class="w-4 h-4"></i> Add Loan
+          </button>
+        </div>
+
+        <div class="space-y-3.5">
+          ${state.loans.length === 0 ? `
+            <div class="bg-white border border-slate-200 rounded-2xl p-8 text-center text-xs text-slate-400">
+              No loans tracked yet.
+            </div>
+          ` : state.loans.map(loan => {
+            const total = Number(loan.total_amount || 1);
+            const rem = Number(loan.remaining_balance || 0);
+            const paid = Math.max(0, total - rem);
+            const pct = Math.min(100, Math.round((paid / total) * 100));
+            return `
+              <div class="bg-white border border-slate-200 rounded-3xl p-4 shadow-sm space-y-3">
+                <div class="flex items-start justify-between">
+                  <div>
+                    <h3 class="text-sm font-bold text-slate-900">${loan.name}</h3>
+                    <p class="text-[11px] text-slate-500 mt-0.5">Due: ${fmtDate(loan.due_date)} · Min Pay: ${fmtMoney(loan.min_payment)}</p>
+                  </div>
+                  <button onclick="deleteLoan('${loan.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  </button>
+                </div>
+
+                <div>
+                  <div class="flex justify-between text-xs mb-1">
+                    <span class="text-slate-500 font-medium">Paid: ${fmtMoney(paid)} (${pct}%)</span>
+                    <span class="font-bold text-rose-600 tabular-nums">Left: ${fmtMoney(rem)}</span>
+                  </div>
+                  <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                    <div class="h-full bg-emerald-500 rounded-full transition-all" style="width: ${pct}%"></div>
+                  </div>
+                </div>
+
+                <button onclick="openRecordPaymentModal('${loan.id}')" class="w-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition">
+                  <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i> Record Payment
+                </button>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function openAddLoanModal() {
+      openModal('Add New Loan', `
+        <form id="loan-form" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Loan Name</label>
+            <input id="ln-name" type="text" required placeholder="e.g., Car Loan" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Total Amount ($)</label>
+              <input id="ln-total" type="number" step="0.01" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm tabular-nums" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Remaining ($)</label>
+              <input id="ln-rem" type="number" step="0.01" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm tabular-nums" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Next Due Date</label>
+              <input id="ln-due" type="date" value="${todayISO()}" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Min Payment ($)</label>
+              <input id="ln-min" type="number" step="0.01" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm tabular-nums" />
+            </div>
+          </div>
+          <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-2xl shadow-sm">
+            Save Loan
+          </button>
+        </form>
+      `);
+
+      document.getElementById('loan-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.loans.push({
+          id: uid('loan'),
+          name: document.getElementById('ln-name').value.trim(),
+          total_amount: Number(document.getElementById('ln-total').value),
+          remaining_balance: Number(document.getElementById('ln-rem').value),
+          due_date: document.getElementById('ln-due').value,
+          min_payment: Number(document.getElementById('ln-min').value),
+          note: ''
+        });
+        saveAll();
+        closeModal();
+        showToast('Loan added!');
+        render();
+      });
+    }
+
+    function openRecordPaymentModal(loanId) {
+      const loan = state.loans.find(l => l.id === loanId);
+      if (!loan) return;
+      openModal(`Record Payment: ${loan.name}`, `
+        <form id="loan-pay-form" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Payment Amount ($)</label>
+            <input id="lp-amount" type="number" step="0.01" min="0.01" value="${loan.min_payment}" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Payment Date</label>
+            <input id="lp-date" type="date" value="${todayISO()}" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Receipt Photo (Optional)</label>
+            <input id="lp-photo" type="file" accept="image/*" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700" />
+          </div>
+          <p class="text-[11px] text-slate-500">Automatically reduces remaining balance and logs a <strong>Loan Payment</strong> in Ledger.</p>
+          <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-2xl shadow-sm">
+            Confirm Payment
+          </button>
+        </form>
+      `);
+
+      document.getElementById('loan-pay-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const amt = Number(document.getElementById('lp-amount').value);
+        const dt = document.getElementById('lp-date').value;
+        const fileInput = document.getElementById('lp-photo');
+        let photoData = '';
+        if (fileInput.files && fileInput.files[0]) {
+          photoData = await compressImage(fileInput.files[0]);
+        }
+        loan.remaining_balance = Math.max(0, Number(loan.remaining_balance) - amt);
+        state.ledger.push({
+          id: uid('led'),
+          type: 'Loan Payment',
+          category: 'Loan EMI',
+          bucket: 'Fixed',
+          amount: amt,
+          date: dt,
+          tax_deductible: false,
+          note: `${loan.name} payment`,
+          photo: photoData
+        });
+        saveAll();
+        closeModal();
+        showToast('Loan payment recorded!');
+        render();
+      });
+    }
+
+    function deleteLoan(id) {
+      state.loans = state.loans.filter(l => l.id !== id);
+      saveAll();
+      showToast('Loan removed');
+      render();
+    }
+
+    /*************************************************************************
+     * 5. SETTINGS, JOBS, RATES & BACKUP VIEW
+     *************************************************************************/
+    function renderSettings() {
+      const storage = getStorageBreakdown();
+
+      return `
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Settings, Jobs & Backup</h2>
+          <p class="text-xs text-slate-500">On-device data only · Zero cloud sync</p>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-3xl p-4 shadow-sm space-y-2.5">
+          <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="calendar-range" class="w-4 h-4 text-emerald-600"></i> Fortnight Pay Cycle Anchor
+          </h3>
+          <p class="text-[11px] text-slate-500">Set the starting date of any fortnight cycle. All shifts group into 14-day periods from this date.</p>
+          <div class="flex gap-2">
+            <input id="set-anchor" type="date" value="${state.settings.pay_cycle_anchor}" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            <button onclick="saveAnchorDate()" class="bg-slate-900 text-white text-xs font-semibold px-4 rounded-xl">Save</button>
+          </div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-3xl p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="briefcase" class="w-4 h-4 text-emerald-600"></i> My Job Profiles
+            </h3>
+            <button onclick="openAddJobModal()" class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200">+ Add Job</button>
+          </div>
+
+          <div class="space-y-2.5">
+            ${state.jobs.map(j => {
+              const rates = state.rates
+                .filter(r => r.job_id === j.id)
+                .sort((a, b) => b.effective_from.localeCompare(a.effective_from));
+              const currRate = rates[0] ? rates[0].rate_per_hr : j.default_rate;
+              return `
+                <div class="border border-slate-200 rounded-2xl p-3 space-y-2 ${j.is_active ? 'bg-slate-50/60' : 'bg-slate-100 opacity-75'}">
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <div class="text-xs font-bold text-slate-900">${j.title} <span class="text-[10px] font-medium text-slate-500">(${j.type})</span></div>
+                      <div class="text-[11px] font-semibold text-emerald-700 tabular-nums">Current: $${Number(currRate).toFixed(2)}/hr</div>
+                    </div>
+                    <button onclick="toggleJobActive('${j.id}')" class="text-[10px] font-bold px-2.5 py-1 rounded-full border ${j.is_active ? 'bg-emerald-100 text-emerald-700 border-emerald-200' : 'bg-slate-200 text-slate-600 border-slate-300'}">
+                      ${j.is_active ? 'Active' : 'Inactive'}
+                    </button>
+                  </div>
+
+                  <div class="text-[10px] text-slate-500 space-y-0.5 pl-2 border-l-2 border-slate-200">
+                    ${rates.map(r => `<div>$${Number(r.rate_per_hr).toFixed(2)}/hr from <strong>${fmtDate(r.effective_from)}</strong> ${r.note ? `(${r.note})` : ''}</div>`).join('')}
+                  </div>
+
+                  <button onclick="openUpdateRateModal('${j.id}')" class="w-full bg-white hover:bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold py-2 rounded-xl transition">
+                    + Update Rate (with Retroactive Recalculate)
+                  </button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-3xl p-4 shadow-sm space-y-3">
+          <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="hard-drive" class="w-4 h-4 text-emerald-600"></i> Storage & Backup
+          </h3>
+
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+              <div class="text-[10px] text-slate-500">Data</div>
+              <div class="text-xs font-bold tabular-nums text-slate-900 mt-0.5">${storage.dataKB} KB</div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+              <div class="text-[10px] text-slate-500">Photos</div>
+              <div class="text-xs font-bold tabular-nums text-emerald-700 mt-0.5">${storage.photoKB} KB</div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+              <div class="text-[10px] text-slate-500">Total Used</div>
+              <div class="text-xs font-bold tabular-nums text-slate-900 mt-0.5">${storage.totalMB} MB</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="exportJSON()" class="bg-slate-900 text-white text-xs font-semibold py-2.5 rounded-xl flex items-center justify-center gap-1.5">
+              <i data-lucide="download" class="w-4 h-4"></i> Export JSON
+            </button>
+            <button onclick="exportCSV()" class="bg-emerald-600 text-white text-xs font-semibold py-2.5 rounded-xl flex items-center justify-center gap-1.5">
+              <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Export CSV
+            </button>
+          </div>
+
+          <label class="block w-full text-center bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold py-2.5 rounded-xl cursor-pointer transition">
+            <span><i data-lucide="upload" class="w-3.5 h-3.5 inline mr-1"></i> Import JSON Backup</span>
+            <input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
+          </label>
+
+          <button onclick="cleanupOldPhotos()" class="w-full bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-xs font-semibold py-2.5 rounded-xl transition">
+            Delete non-tax receipt photos older than 90 days
+          </button>
+
+          <button onclick="openResetModal()" class="w-full bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-semibold py-2.5 rounded-xl transition">
+            Clear All Data / Reset Sample Data
+          </button>
+        </div>
+      `;
+    }
+
+    function saveAnchorDate() {
+      const val = document.getElementById('set-anchor').value;
+      if (!val) return;
+      state.settings.pay_cycle_anchor = val;
+      saveAll();
+      showToast('Pay cycle anchor updated!');
+      render();
+    }
+
+    function toggleJobActive(jobId) {
+      const job = state.jobs.find(j => j.id === jobId);
+      if (!job) return;
+      job.is_active = !job.is_active;
+      saveAll();
+      showToast(`Job marked ${job.is_active ? 'Active' : 'Inactive'}`);
+      render();
+    }
+
+    function openAddJobModal() {
+      openModal('Add Job Profile', `
+        <form id="job-form" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Job Title</label>
+            <input id="jb-title" type="text" required placeholder="e.g., Aged Care Nurse" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Type</label>
+              <select id="jb-type" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white">
+                <option value="Permanent">Permanent</option>
+                <option value="Casual">Casual</option>
+                <option value="Side">Side Job</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Default Rate ($/hr)</label>
+              <input id="jb-rate" type="number" step="0.01" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm tabular-nums" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Effective From</label>
+            <input id="jb-date" type="date" value="${todayISO()}" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm" />
+          </div>
+          <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-2xl shadow-sm">
+            Save Job Profile
+          </button>
+        </form>
+      `);
+
+      document.getElementById('job-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = uid('job');
+        const rate = Number(document.getElementById('jb-rate').value);
+        const eff = document.getElementById('jb-date').value;
+        state.jobs.push({
+          id,
+          title: document.getElementById('jb-title').value.trim(),
+          type: document.getElementById('jb-type').value,
+          default_rate: rate,
+          is_active: true
+        });
+        state.rates.push({
+          id: uid('rate'),
+          job_id: id,
+          rate_per_hr: rate,
+          effective_from: eff,
+          note: 'Starting rate'
+        });
+        saveAll();
+        closeModal();
+        showToast('Job profile added!');
+        render();
+      });
+    }
+
+    function openUpdateRateModal(jobId) {
+      const job = state.jobs.find(j => j.id === jobId);
+      if (!job) return;
+      openModal(`Update Rate: ${job.title}`, `
+        <form id="rate-form" class="space-y-3.5">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">New Rate ($/hr)</label>
+              <input id="rt-val" type="number" step="0.01" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold tabular-nums" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Effective From</label>
+              <input id="rt-date" type="date" value="${state.settings.pay_cycle_anchor}" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Note</label>
+            <input id="rt-note" type="text" placeholder="e.g., Payslip increment" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm" />
+          </div>
+          <label class="flex items-start gap-2.5 text-xs bg-emerald-50 border border-emerald-200 p-3 rounded-xl cursor-pointer">
+            <input id="rt-recalc" type="checkbox" checked class="rounded text-emerald-600 mt-0.5" />
+            <span class="text-emerald-900"><strong>Recalculate existing shifts from this date</strong><br/><span class="text-[10px] text-emerald-700">Updates past shifts for delayed payslip rate discoveries (skips manual overrides).</span></span>
+          </label>
+          <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-2xl shadow-sm">
+            Save Rate Update
+          </button>
+        </form>
+      `);
+
+      document.getElementById('rate-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const newRate = Number(document.getElementById('rt-val').value);
+        const effDate = document.getElementById('rt-date').value;
+        const note = document.getElementById('rt-note').value.trim();
+        const recalc = document.getElementById('rt-recalc').checked;
+
+        state.rates.push({ id: uid('rate'), job_id: jobId, rate_per_hr: newRate, effective_from: effDate, note });
+
+        let updatedCount = 0;
+        if (recalc) {
+          state.shifts.forEach(s => {
+            if (s.job_id === jobId && s.date >= effDate && !s.is_override) {
+              s.locked_rate = newRate;
+              updatedCount++;
+            }
+          });
+        }
+
+        saveAll();
+        closeModal();
+        showToast(recalc ? `Rate saved! Recalculated ${updatedCount} shift(s).` : 'Rate history updated!');
+        render();
+      });
+    }
+
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportJSON() {
+      const payload = {
+        app: 'SalveroPay AU',
+        exported_at: new Date().toISOString(),
+        jobs: state.jobs,
+        rates: state.rates,
+        shifts: state.shifts,
+        fortnights: state.fortnights,
+        ledger: state.ledger,
+        loans: state.loans,
+        settings: state.settings
+      };
+      downloadFile(`salveropay-au-backup-${todayISO()}.json`, JSON.stringify(payload, null, 2), 'application/json');
+      showToast('JSON backup exported!');
+    }
+
+    function exportCSV() {
+      const lines = ['RecordType,Date,CategoryOrJob,Bucket,AmountOrPay,Hours,Rate,TaxDeductible,Note'];
+      state.ledger.forEach(l => {
+        lines.push(`"${l.type}","${l.date}","${l.category}","${l.bucket}",${l.amount},,,${l.tax_deductible ? 'Yes' : 'No'},"${(l.note || '').replace(/"/g, '""')}"`);
+      });
+      state.shifts.forEach(s => {
+        const job = state.jobs.find(j => j.id === s.job_id);
+        lines.push(`"Shift","${s.date}","${job ? job.title : ''}","Income",${calcShiftPay(s).toFixed(2)},${s.hours},${s.locked_rate},No,"${(s.note || '').replace(/"/g, '""')}"`);
+      });
+      downloadFile(`salveropay-au-export-${todayISO()}.csv`, lines.join('\n'), 'text/csv');
+      showToast('CSV exported for Excel/Tax!');
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (data.jobs) state.jobs = data.jobs;
+          if (data.rates) state.rates = data.rates;
+          if (data.shifts) state.shifts = data.shifts;
+          if (data.fortnights) state.fortnights = data.fortnights;
+          if (data.ledger) state.ledger = data.ledger;
+          if (data.loans) state.loans = data.loans;
+          if (data.settings) state.settings = data.settings;
+          saveAll();
+          showToast('Backup restored successfully!');
+          render();
+        } catch (err) {
+          showToast('Invalid JSON backup file');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function cleanupOldPhotos() {
+      const cutoff = addDaysISO(todayISO(), -90);
+      let cleaned = 0;
+      state.ledger.forEach(item => {
+        if (item.photo && !item.tax_deductible && item.date < cutoff) {
+          item.photo = '';
+          cleaned++;
+        }
+      });
+      saveAll();
+      showToast(cleaned > 0 ? `Cleaned ${cleaned} old receipt photo(s).` : 'No old non-tax photos found.');
+      render();
+    }
+
+    function openResetModal() {
+      openModal('Reset / Clear Data', `
+        <p class="text-xs text-slate-600">Choose whether to clear everything to a blank vault or reload the realistic starter sample data.</p>
+        <div class="space-y-2 pt-2">
+          <button onclick="resetToBlank()" class="w-full bg-rose-600 text-white font-bold py-2.5 rounded-xl text-xs">Clear Everything to Blank</button>
+          <button onclick="resetToSample()" class="w-full bg-slate-900 text-white font-bold py-2.5 rounded-xl text-xs">Reload Sample Data</button>
+        </div>
+      `);
+    }
+
+    function resetToBlank() {
+      state.jobs = [];
+      state.rates = [];
+      state.shifts = [];
+      state.fortnights = {};
+      state.ledger = [];
+      state.loans = [];
+      saveAll();
+      closeModal();
+      showToast('All data cleared to blank');
+      render();
+    }
+
+    function resetToSample() {
+      loadSampleData();
+      closeModal();
+      showToast('Sample data reloaded');
+      render();
+    }
+
+    // Boot App
+    loadState();
     render();
   </script>
 </body>
